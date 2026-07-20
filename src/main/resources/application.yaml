@@ -1,0 +1,24 @@
+spring:
+  application:
+    name: spring-boot-starter-template
+
+  lifecycle:
+    timeout-per-shutdown-phase: 30s
+
+  jpa:
+    open-in-view: false
+
+server:
+  shutdown: graceful
+
+jwt:
+  secret-key: ${JWT_SECRET_KEY}
+  access-expiration: 1h
+  refresh-expiration: 14d
+
+cors:
+  allowed-origins: ${CORS_ALLOWED_ORIGINS}
+
+app:
+  websocket:
+    enabled: ${WEBSOCKET_ENABLED}
