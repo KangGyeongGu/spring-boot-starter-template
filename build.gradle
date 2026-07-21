@@ -66,6 +66,8 @@ tasks.named('test') {
 tasks.register('integrationTest', Test) {
     description = '실 DB 통합 테스트'
     group = 'verification'
+    testClassesDirs = sourceSets.test.output.classesDirs
+    classpath = sourceSets.test.runtimeClasspath
     useJUnitPlatform {
         includeTags 'integration'
     }
