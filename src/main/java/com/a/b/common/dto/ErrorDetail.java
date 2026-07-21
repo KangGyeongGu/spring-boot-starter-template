@@ -21,7 +21,7 @@ public record ErrorDetail(
         return new ErrorDetail(code, message, details);
     }
 
-    public static ErrorDetail of(String code, String message, List<FieldError> fieldErrors) {
+    public static ErrorDetail withFieldErrors(String code, String message, List<FieldError> fieldErrors) {
         return new ErrorDetail(code, message, Map.of("fieldErrors", fieldErrors));
     }
 }
