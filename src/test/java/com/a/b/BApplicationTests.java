@@ -1,4 +1,4 @@
-package com.a.b.springbootstartertemplate;
+package com.a.b;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
