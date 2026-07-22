@@ -25,3 +25,8 @@ cors:
 app:
   websocket:
     enabled: ${WEBSOCKET_ENABLED}
+  refresh-token:
+    store: ${REFRESH_TOKEN_STORE}
+    cookie:
+      name: refresh_token
+      path: /api/v1/auth
