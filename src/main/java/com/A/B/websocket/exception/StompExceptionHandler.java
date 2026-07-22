@@ -12,7 +12,7 @@ import org.springframework.web.bind.annotation.ControllerAdvice;
 import java.util.Map;
 
 @ControllerAdvice
-@ConditionalOnProperty(prefix = "app.websocket.enabled", havingValue = "true", matchIfMissing = true)
+@ConditionalOnProperty(name = "app.websocket.enabled", havingValue = "true", matchIfMissing = true)
 public class StompExceptionHandler {
 
     @MessageExceptionHandler(BusinessException.class)
