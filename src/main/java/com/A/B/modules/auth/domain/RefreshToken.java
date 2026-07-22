@@ -13,7 +13,7 @@ import java.time.Instant;
 @Entity
 @Getter
 @Table(
-        name = "refresh_token",
+        name = "refresh_tokens",
         indexes = {
                 @Index(name = "idx_refresh_token_member", columnList = "member_id"),
                 @Index(name = "idx_refresh_token_expires_at", columnList = "expires_at")
