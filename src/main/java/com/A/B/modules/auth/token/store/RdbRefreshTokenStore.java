@@ -33,6 +33,7 @@ public class RdbRefreshTokenStore implements RefreshTokenStore {
     }
 
     @Override
+    @Transactional
     public Optional<Long> consume(String rawToken) {
         String tokenHash = RefreshTokenHasher.hash(rawToken);
         RefreshToken token = refreshTokenRepository.findByTokenHash(tokenHash)
@@ -51,11 +52,13 @@ public class RdbRefreshTokenStore implements RefreshTokenStore {
     }
 
     @Override
+    @Transactional
     public void delete(String rawToken) {
         refreshTokenRepository.deleteByTokenHash(RefreshTokenHasher.hash(rawToken));
     }
 
     @Override
+    @Transactional
     public void deleteByMemberId(String memberId) {
         refreshTokenRepository.deleteByMemberId(Long.valueOf(memberId));
     }

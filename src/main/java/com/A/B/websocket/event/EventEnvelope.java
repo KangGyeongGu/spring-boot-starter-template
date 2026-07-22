@@ -1,7 +1,7 @@
 package com.A.B.websocket.event;
 
 public record EventEnvelope<T>(
-        EventType eventType,
+        EventType type,
         T data,
         EventMeta meta
 ) {

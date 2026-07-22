@@ -26,6 +26,6 @@ public interface RefreshTokenRepository extends JpaRepository<RefreshToken, Long
     int deleteByMemberId(@Param("memberId") Long memberId);
 
     @Modifying
-    @Query("DELETE FROM RefreshToken r WHERE r.expiresAt = :time")
+    @Query("DELETE FROM RefreshToken r WHERE r.expiresAt < :time")
     int deleteByExpiresAtBefore(@Param("time") Instant time);
 }
