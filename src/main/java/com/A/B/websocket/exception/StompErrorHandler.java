@@ -17,10 +17,10 @@ public class StompErrorHandler extends StompSubProtocolErrorHandler {
     @Override
     public Message<byte[]> handleClientMessageProcessingError(@Nullable Message<byte[]> clientMessage, Throwable ex) {
         Throwable cause = ex.getCause() != null ? ex.getCause() : ex;
-        String messasge = cause.getMessage() != null ? cause.getMessage() : "요청을 처리할 수 없습니다.";
+        String message = cause.getMessage() != null ? cause.getMessage() : "요청을 처리할 수 없습니다.";
 
         StompHeaderAccessor accessor = StompHeaderAccessor.create(StompCommand.ERROR);
-        accessor.setMessage(messasge);
+        accessor.setMessage(message);
         return MessageBuilder.createMessage(new byte[0], accessor.getMessageHeaders());
     }
 }
