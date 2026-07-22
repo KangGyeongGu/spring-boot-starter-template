@@ -16,7 +16,7 @@ class JwtTokenProviderTest {
     private static final String SECRET = "test-secret-key-that-is-at-least-32-bytes-long";
 
     private final JwtTokenProvider jwtTokenProvider = new JwtTokenProvider(
-            new JwtProperties(SECRET, Duration.ofSeconds(30), Duration.ofDays(14)));
+            new JwtProperties(SECRET, Duration.ofMinutes(30), Duration.ofDays(14)));
 
     @Test
     void createAccessToken_thenParse_returnsSubjectAndRoles() {

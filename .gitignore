@@ -37,7 +37,7 @@ out/
 .vscode/
 
 ### local data ###
-scripts/local/.data
+scripts/local/.data/
 
 .env.local
 .env.prod
