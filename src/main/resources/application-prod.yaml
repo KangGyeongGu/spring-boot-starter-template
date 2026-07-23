@@ -8,6 +8,12 @@ spring:
       hibernate:
         format_sql: false
 
+app:
+  refresh-token:
+    cookie:
+      secure: true
+      same-site: Lax
+
 logging:
   level:
     root: INFO

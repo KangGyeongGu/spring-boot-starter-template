@@ -41,3 +41,6 @@ app:
     cookie:
       name: refresh_token
       path: /api/v1/auth
+  auth:
+    local:
+      enabled: ${AUTH_LOCAL_ENABLED}

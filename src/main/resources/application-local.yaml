@@ -8,9 +8,11 @@ spring:
       hibernate:
         format_sql: true
 
-  flyway:
-    enabled: true
-    baseline-on-migrate: true
+app:
+  refresh-token:
+    cookie:
+      secure: false
+      same-site: Lax
 
 logging:
   level:
