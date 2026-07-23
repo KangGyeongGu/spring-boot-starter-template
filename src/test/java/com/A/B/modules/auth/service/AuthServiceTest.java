@@ -10,6 +10,7 @@ import com.A.B.modules.auth.repository.MemberRepository;
 import com.A.B.modules.auth.repository.SocialAccountRepository;
 import com.A.B.modules.auth.security.LocalUserDetails;
 import com.A.B.modules.auth.token.TokenPair;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -33,6 +34,7 @@ import static org.mockito.BDDMockito.then;
 import static org.mockito.Mockito.never;
 
 @ExtendWith(MockitoExtension.class)
+@DisplayName("AuthService 단위 테스트")
 class AuthServiceTest {
 
     @Mock
@@ -52,6 +54,7 @@ class AuthServiceTest {
     private AuthService authService;
 
     @Test
+    @DisplayName("회원가입은 회원과 로컬 자격증명을 함께 만든다")
     void signup_withNewLoginId_createsMemberAndLocalAccount() {
         given(localAccountRepository.existsByLoginId("gildong")).willReturn(false);
         given(memberRepository.save(any(Member.class))).willAnswer(invocation -> invocation.getArgument(0));
@@ -65,6 +68,7 @@ class AuthServiceTest {
     }
 
     @Test
+    @DisplayName("중복된 loginId 가입은 거부한다")
     void signup_withDuplicateLoginId_throws() {
         given(localAccountRepository.existsByLoginId("gildong")).willReturn(true);
 
@@ -78,6 +82,7 @@ class AuthServiceTest {
     }
 
     @Test
+    @DisplayName("자격증명이 맞으면 토큰을 발급한다")
     void login_withValidCredentials_issuesTokens() {
         LocalUserDetails principal = LocalUserDetails.from(
                 LocalAccount.create(Member.create("a@b.com", "nick"), "gildong", "encoded"));
@@ -94,6 +99,7 @@ class AuthServiceTest {
     }
 
     @Test
+    @DisplayName("비밀번호가 틀리면 로그인을 거부한다")
     void login_withWrongPassword_throwsInvalidCredentials() {
         given(authenticationManager.authenticate(any()))
                 .willThrow(new BadCredentialsException("bad credentials"));
@@ -108,6 +114,7 @@ class AuthServiceTest {
     }
 
     @Test
+    @DisplayName("존재하지 않는 계정 로그인은 거부한다")
     void login_withUnknownLoginId_throwsInvalidCredentials() {
         given(authenticationManager.authenticate(any()))
                 .willThrow(new UsernameNotFoundException("not found"));
@@ -121,6 +128,7 @@ class AuthServiceTest {
     }
 
     @Test
+    @DisplayName("재발급시 기존 토큰은 소비하고 새 토큰을 발급한다")
     void reissue_consumesOldTokenAndIssuesNew() {
         given(authTokenService.consume("old-refresh")).willReturn(Optional.of(1L));
         given(memberRepository.findById(1L)).willReturn(Optional.of(Member.create("a@b.com", "nick")));
@@ -134,6 +142,7 @@ class AuthServiceTest {
     }
 
     @Test
+    @DisplayName("유효하지 않은 리프레시 토큰의 재발급은 거부한다")
     void reissue_withInvalidToken_throwsInvalidRefreshToken() {
         given(authTokenService.consume("bad")).willReturn(Optional.empty());
 
@@ -147,6 +156,7 @@ class AuthServiceTest {
     }
 
     @Test
+    @DisplayName("로그아웃 시 리프레시 토큰을 폐기한다")
     void logout_revokesRefreshToken() {
         authService.logout("some-refresh");
 
@@ -154,6 +164,7 @@ class AuthServiceTest {
     }
 
     @Test
+    @DisplayName("탈퇴 회원의 재발급은 세션 전량 폐기 후 거부한다")
     void reissue_withWithdrawnMember_revokesAllAndThrows() {
         Member member = Member.create("a@b.com", "nick");
         member.withdraw();
@@ -171,6 +182,7 @@ class AuthServiceTest {
     }
 
     @Test
+    @DisplayName("탈퇴는 계정을 지우고 회원을 비활성화하며 세션을 전량 폐기한다")
     void withdraw_deletesAccountsAndRevokesTokens() {
         Member member = Member.create("a@b.com", "nick");
         given(memberRepository.findById(1L)).willReturn(Optional.of(member));
@@ -185,6 +197,7 @@ class AuthServiceTest {
     }
 
     @Test
+    @DisplayName("이미 탈퇴한 회원의 재탈퇴는 거부한다")
     void withdraw_alreadyWithdrawn_throwsMemberNotFound() {
         Member member = Member.create("a@b.com", "nick");
         member.withdraw();

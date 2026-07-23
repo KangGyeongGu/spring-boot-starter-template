@@ -2,6 +2,7 @@ package com.A.B.modules.auth;
 
 import com.A.B.support.IntegrationTestSupport;
 import jakarta.servlet.http.Cookie;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
@@ -16,6 +17,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+@DisplayName("인증 플로우 통합 테스트")
 class AuthFlowIntegrationTest extends IntegrationTestSupport {
 
     private static final String PASSWORD = "password123";
@@ -25,6 +27,7 @@ class AuthFlowIntegrationTest extends IntegrationTestSupport {
     }
 
     @Test
+    @DisplayName("가입한 사용자는 로그인하고 토큰을 재발급받을 수 있다")
     void signup_thenLogin_thenReissue() throws Exception {
         mockMvc.perform(post("/api/v1/auth/signup")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -51,6 +54,7 @@ class AuthFlowIntegrationTest extends IntegrationTestSupport {
     }
 
     @Test
+    @DisplayName("비밀번호가 틀리면 로그인을 거부한다")
     void login_withWrongPassword_returns401() throws Exception {
         signup("wpuser");
 
@@ -62,6 +66,7 @@ class AuthFlowIntegrationTest extends IntegrationTestSupport {
     }
 
     @Test
+    @DisplayName("이미 쓰는 loginId 가입은 거부한다")
     void signup_withDuplicateLoginId_returns409() throws Exception {
         signup("dupuser");
 
@@ -73,6 +78,7 @@ class AuthFlowIntegrationTest extends IntegrationTestSupport {
     }
 
     @Test
+    @DisplayName("로그아웃한 토큰으로는 재발급받을 수 없다")
     void logout_thenReissue_returns401() throws Exception {
         signup("logoutuser");
         String refresh = loginAndExtractRefresh("logoutuser");
@@ -88,6 +94,7 @@ class AuthFlowIntegrationTest extends IntegrationTestSupport {
     }
 
     @Test
+    @DisplayName("재발급은 토큰을 회전시켜 이전 토큰을 무효화한다")
     void reissue_rotatesToken_oldTokenBecomesInvalid() throws Exception {
         signup("rotateuser");
         String oldRefresh = loginAndExtractRefresh("rotateuser");
@@ -103,6 +110,7 @@ class AuthFlowIntegrationTest extends IntegrationTestSupport {
     }
 
     @Test
+    @DisplayName("소비된 토큰을 재사용하면 전 세션을 폐기한다")
     void consumedTokenReuse_revokesAllSessions() throws Exception {
         signup("reuseuser");
         String firstRefresh = loginAndExtractRefresh("reuseuser");
@@ -124,6 +132,7 @@ class AuthFlowIntegrationTest extends IntegrationTestSupport {
     }
 
     @Test
+    @DisplayName("탈퇴하면 기존 세션은 막히고 같은 아이디로 재가입은 열린다")
     void withdraw_thenLoginAndReissueRejected_andResignupAllowed() throws Exception {
         signup("wduser");
         MvcResult loginResult = mockMvc.perform(post("/api/v1/auth/login")

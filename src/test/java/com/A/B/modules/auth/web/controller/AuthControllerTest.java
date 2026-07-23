@@ -7,6 +7,7 @@ import com.A.B.modules.auth.token.TokenPair;
 import com.A.B.modules.auth.web.RefreshTokenCookieManager;
 import com.A.B.modules.auth.web.TokenResponseWriter;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -35,6 +36,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @WebMvcTest({LocalAuthController.class, TokenController.class})
 @AutoConfigureMockMvc(addFilters = false)
 @Import(TokenResponseWriter.class)
+@DisplayName("인증 컨트롤러 웹 슬라이스 테스트")
 class AuthControllerTest {
 
     @Autowired
@@ -54,6 +56,7 @@ class AuthControllerTest {
     }
 
     @Test
+    @DisplayName("회원가입 성공은 201과 공통 응답 형식으로 내려준다")
     void signup_returns201AndEnvelope() throws Exception {
         given(authService.signup(any(), any(), any(), any())).willReturn(Member.create("a@b.com", "nick"));
 
@@ -67,6 +70,7 @@ class AuthControllerTest {
     }
 
     @Test
+    @DisplayName("형식에 맞지 않는 loginId는 400으로 거부한다")
     void signup_withInvalidLoginId_returns400() throws Exception {
         mockMvc.perform(post("/api/v1/auth/signup")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -76,6 +80,7 @@ class AuthControllerTest {
     }
 
     @Test
+    @DisplayName("로그인은 access는 본문에, refresh는 쿠키로 내려준다")
     void login_setsRefreshCookieAndReturnsAccessToken() throws Exception {
         given(authService.login(any(), any()))
                 .willReturn(new TokenPair("access-token", "refresh-token", Instant.now().plusSeconds(60)));
@@ -93,6 +98,7 @@ class AuthControllerTest {
     }
 
     @Test
+    @DisplayName("리프레시 쿠키 없는 재발급은 401로 거부한다")
     void reissue_withoutCookie_returns401() throws Exception {
         given(refreshTokenCookieManager.read(any())).willReturn(Optional.empty());
 
@@ -102,6 +108,7 @@ class AuthControllerTest {
     }
 
     @Test
+    @DisplayName("형식에 맞지 않는 이메일은 400으로 거부한다")
     void signup_withInvalidEmail_returns400() throws Exception {
         mockMvc.perform(post("/api/v1/auth/signup")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -111,8 +118,9 @@ class AuthControllerTest {
     }
 
     @Test
+    @DisplayName("깨진 요청 본문은 400으로 거부한다")
     void signup_withMalformedJson_returns400() throws Exception {
-        // 의도적JSON: 파서 단계 400(MALFORMED_REQUEST) 경로 검증
+        // 의도적 JSON: 파서 단계 400에러 경로 검증
         //noinspection JsonStandardCompliance
         mockMvc.perform(post("/api/v1/auth/signup")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -122,6 +130,7 @@ class AuthControllerTest {
     }
 
     @Test
+    @DisplayName("허용되지 않은 메서드는 405로 거부한다")
     void login_withUnsupportedMethod_returns405() throws Exception {
         mockMvc.perform(get("/api/v1/auth/login"))
                 .andExpect(status().isMethodNotAllowed())
