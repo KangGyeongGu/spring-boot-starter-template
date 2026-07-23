@@ -2,15 +2,12 @@ package com.A.B.security;
 
 import com.A.B.common.config.JwtProperties;
 import com.A.B.common.security.JwtTokenProvider;
-import org.junit.jupiter.api.Tag;
+import com.A.B.support.IntegrationTestSupport;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
-import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.test.context.ActiveProfiles;
-import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -22,16 +19,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-
-@SpringBootTest
-@AutoConfigureMockMvc
-@Tag("integration")
-@ActiveProfiles("local")
 @Import(SecurityIntegrationTest.TestProtectedController.class)
-class SecurityIntegrationTest {
-
-    @Autowired
-    private MockMvc mockMvc;
+@DisplayName("보안 필터·인가 통합 테스트")
+class SecurityIntegrationTest extends IntegrationTestSupport {
 
     @Autowired
     private JwtTokenProvider jwtTokenProvider;
@@ -55,6 +45,7 @@ class SecurityIntegrationTest {
     }
 
     @Test
+    @DisplayName("인증 없이 보호 자원에 접근하면 차단한다")
     void protectedEndpoint_withoutToken_returns401() throws Exception {
         mockMvc.perform(get("/api/v1/ping"))
                 .andExpect(status().isUnauthorized())
@@ -64,10 +55,11 @@ class SecurityIntegrationTest {
     }
 
     @Test
+    @DisplayName("만료된 토큰의 접근은 차단한다")
     void protectedEndpoint_withExpiredToken_returnsTokenExpired() throws Exception {
         JwtTokenProvider expiredProvider = new JwtTokenProvider(
-                new JwtProperties(jwtProperties.secretKey(), Duration.ofSeconds(-60), Duration.ofDays(14)));
-
+                new JwtProperties(jwtProperties.secretKey(), Duration.ofSeconds(-60), Duration.ofDays(14))
+        );
         String expiredToken = expiredProvider.createAccessToken("1", List.of("ROLE_USER"));
 
         mockMvc.perform(get("/api/v1/ping").header("Authorization", "Bearer " + expiredToken))
@@ -76,6 +68,7 @@ class SecurityIntegrationTest {
     }
 
     @Test
+    @DisplayName("유효한 토큰이면 보호 자원을 허용한다")
     void protectedEndpoint_withUserToken_returns200() throws Exception {
         String token = jwtTokenProvider.createAccessToken("1", List.of("ROLE_USER"));
 
@@ -84,6 +77,7 @@ class SecurityIntegrationTest {
     }
 
     @Test
+    @DisplayName("권한이 부족하면 접근을 차단한다")
     void adminEndpoint_withUserToken_returns403() throws Exception {
         String token = jwtTokenProvider.createAccessToken("1", List.of("ROLE_USER"));
 
@@ -93,6 +87,7 @@ class SecurityIntegrationTest {
     }
 
     @Test
+    @DisplayName("권한이 충분하면 접근을 허용한다")
     void adminEndpoint_withAdminToken_returns200() throws Exception {
         String token = jwtTokenProvider.createAccessToken("1", List.of("ROLE_ADMIN"));
 
