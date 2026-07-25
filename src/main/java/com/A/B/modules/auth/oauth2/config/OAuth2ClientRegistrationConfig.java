@@ -29,8 +29,8 @@ public class OAuth2ClientRegistrationConfig {
     public ClientRegistrationRepository clientRegistrationRepository() {
         List<ClientRegistration> registrations = new ArrayList<>();
         addIfConfigured(registrations, oAuth2Properties.google(), this::googleRegistration);
-        addIfConfigured(registrations, oAuth2Properties.kakao(), this::githubRegistration);
-        addIfConfigured(registrations, oAuth2Properties.kakao(), this::naverRegistration);
+        addIfConfigured(registrations, oAuth2Properties.github(), this::githubRegistration);
+        addIfConfigured(registrations, oAuth2Properties.naver(), this::naverRegistration);
         addIfConfigured(registrations, oAuth2Properties.kakao(), this::kakaoRegistration);
 
         if (registrations.isEmpty()) {
