@@ -3,8 +3,13 @@ package com.A.B.config;
 import com.A.B.common.config.CorsProperties;
 import com.A.B.common.filter.JwtAuthenticationFilter;
 import com.A.B.common.security.JwtTokenProvider;
+import com.A.B.modules.auth.oauth2.handler.OAuth2FailureHandler;
+import com.A.B.modules.auth.oauth2.handler.OAuth2SuccessHandler;
+import com.A.B.modules.auth.oauth2.repository.HttpCookieOAuth2AuthorizationRequestRepository;
+import com.A.B.modules.auth.oauth2.service.CustomOAuth2UserService;
 import jakarta.servlet.DispatcherType;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -17,6 +22,7 @@ import org.springframework.security.config.annotation.web.configurers.AbstractHt
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.factory.PasswordEncoderFactories;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.oauth2.client.registration.ClientRegistrationRepository;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.web.cors.CorsConfiguration;
@@ -64,7 +70,12 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain securityFilterChain(
             HttpSecurity httpSecurity,
-            JwtTokenProvider jwtTokenProvider
+            JwtTokenProvider jwtTokenProvider,
+            ObjectProvider<ClientRegistrationRepository> clientRegistrationRepository,
+            ObjectProvider<HttpCookieOAuth2AuthorizationRequestRepository> authorizationRequestRepository,
+            ObjectProvider<CustomOAuth2UserService> oAuth2UserService,
+            ObjectProvider<OAuth2SuccessHandler> oAuth2SuccessHandler,
+            ObjectProvider<OAuth2FailureHandler> oAuth2FailureHandler
     ) throws Exception {
         httpSecurity
                 .cors(Customizer.withDefaults())
@@ -87,6 +98,17 @@ public class SecurityConfig {
                 )
 
                 .addFilterBefore(new JwtAuthenticationFilter(jwtTokenProvider), UsernamePasswordAuthenticationFilter.class);
+
+        if (clientRegistrationRepository.getIfAvailable() != null) {
+            httpSecurity.oauth2Login(oauth2 -> oauth2
+                    .authorizationEndpoint(endpoint -> endpoint
+                            .authorizationRequestRepository(authorizationRequestRepository.getObject()))
+                    .userInfoEndpoint(userInfo -> userInfo
+                            .userService(oAuth2UserService.getObject()))
+                    .successHandler(oAuth2SuccessHandler.getObject())
+                    .failureHandler(oAuth2FailureHandler.getObject())
+            );
+        }
 
         return httpSecurity.build();
     }
