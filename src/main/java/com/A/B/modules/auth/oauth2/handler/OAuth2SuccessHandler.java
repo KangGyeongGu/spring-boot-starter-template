@@ -8,7 +8,6 @@ import com.A.B.modules.auth.repository.MemberRepository;
 import com.A.B.modules.auth.service.AuthTokenService;
 import com.A.B.modules.auth.token.TokenPair;
 import com.A.B.modules.auth.web.RefreshTokenCookieManager;
-import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -39,9 +38,8 @@ public class OAuth2SuccessHandler extends SimpleUrlAuthenticationSuccessHandler 
     public void onAuthenticationSuccess(
             HttpServletRequest request,
             HttpServletResponse response,
-            FilterChain chain,
             Authentication authentication
-    ) throws IOException, ServletException {
+    ) throws IOException {
         OAuth2User principal = (OAuth2User) authentication.getPrincipal();
         Long memberId = Long.valueOf(String.valueOf(principal.getAttributes().get(MEMBER_ID_ATTRIBUTE)));
 
