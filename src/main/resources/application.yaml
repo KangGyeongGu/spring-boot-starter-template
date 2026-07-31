@@ -59,6 +59,7 @@ app:
       enabled: ${AUTH_LOCAL_ENABLED}
     social:
       enabled: ${AUTH_SOCIAL_ENABLED}
+
   oauth2:
     success-redirect-uri: ${OAUTH2_SUCCESS_REDIRECT_URI}
     failure-redirect-uri: ${OAUTH2_FAILURE_REDIRECT_URI}
