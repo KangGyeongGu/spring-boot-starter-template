@@ -1,5 +1,6 @@
 package com.A.B.modules.auth.token.store;
 
+import com.A.B.config.AuthRedis;
 import com.A.B.modules.auth.token.RefreshTokenHasher;
 import com.A.B.modules.auth.token.RefreshTokenStore;
 import lombok.RequiredArgsConstructor;
@@ -26,7 +27,7 @@ public class RedisRefreshTokenStore implements RefreshTokenStore {
     private static final String MEMBER_KEY_PREFIX = "refresh:member:";
     private static final String USED_KEY_PREFIX = "refresh:used:";
 
-    private final StringRedisTemplate stringRedisTemplate;
+    @AuthRedis private final StringRedisTemplate stringRedisTemplate;
 
     @Override
     public void save(String memberId, String rawToken, Instant expiresAt) {

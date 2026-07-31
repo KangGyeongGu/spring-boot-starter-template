@@ -1,6 +1,5 @@
 package com.A.B.config;
 
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -14,23 +13,23 @@ import org.springframework.data.redis.serializer.StringRedisSerializer;
 
 @Configuration
 @ConditionalOnProperty(name = "app.refresh-token.store", havingValue = "redis")
-public class RedisConfig {
+public class AuthRedisConfig {
 
     @Bean
-    public RedisConnectionFactory redisConnectionFactory(
-            @Value("${REDIS_HOST}") String host,
-            @Value("${REDIS_PORT}") int port
-    ) {
-        return new LettuceConnectionFactory(new RedisStandaloneConfiguration(host, port));
+    @AuthRedis
+    public RedisConnectionFactory authRedisConnectionFactory(AuthRedisProperties properties) {
+        return new LettuceConnectionFactory(new RedisStandaloneConfiguration(properties.host(), properties.port()));
     }
 
     @Bean
-    public StringRedisTemplate stringRedisTemplate(RedisConnectionFactory connectionFactory) {
+    @AuthRedis
+    public StringRedisTemplate authStringRedisTemplate(@AuthRedis RedisConnectionFactory connectionFactory) {
         return new StringRedisTemplate(connectionFactory);
     }
 
     @Bean
-    public RedisTemplate<String, Object> redisTemplate(RedisConnectionFactory connectionFactory) {
+    @AuthRedis
+    public RedisTemplate<String, Object> authRedisTemplate(@AuthRedis RedisConnectionFactory connectionFactory) {
         StringRedisSerializer keySerializer = new StringRedisSerializer();
         GenericJackson2JsonRedisSerializer valueSerializer = new GenericJackson2JsonRedisSerializer();
 
