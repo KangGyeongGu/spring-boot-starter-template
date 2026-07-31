@@ -2,6 +2,7 @@ package com.A.B.config;
 
 import com.A.B.common.config.CorsProperties;
 import com.A.B.common.filter.JwtAuthenticationFilter;
+import com.A.B.common.security.HttpSecurityCustomizer;
 import com.A.B.common.security.JwtTokenProvider;
 import com.A.B.modules.auth.oauth2.handler.OAuth2FailureHandler;
 import com.A.B.modules.auth.oauth2.handler.OAuth2SuccessHandler;
@@ -71,24 +72,26 @@ public class SecurityConfig {
     public SecurityFilterChain securityFilterChain(
             HttpSecurity httpSecurity,
             JwtTokenProvider jwtTokenProvider,
-            ObjectProvider<ClientRegistrationRepository> clientRegistrationRepository,
-            ObjectProvider<HttpCookieOAuth2AuthorizationRequestRepository> authorizationRequestRepository,
-            ObjectProvider<CustomOAuth2UserService> oAuth2UserService,
-            ObjectProvider<OAuth2SuccessHandler> oAuth2SuccessHandler,
-            ObjectProvider<OAuth2FailureHandler> oAuth2FailureHandler
+            List<HttpSecurityCustomizer> httpSecurityCustomizers
     ) throws Exception {
         httpSecurity
                 .cors(Customizer.withDefaults())
 
                 .csrf(AbstractHttpConfigurer::disable)
 
-                .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                .sessionManagement(session -> session
+                        .sessionCreationPolicy(SessionCreationPolicy.STATELESS))
 
                 .authorizeHttpRequests(auth -> auth
                         .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
-                        .requestMatchers("/ws/**").permitAll()
-                        .requestMatchers("/api/v1/auth/**").permitAll()
-                        .requestMatchers("/oauth2/**", "/login/**").permitAll()
+                );
+
+        for (HttpSecurityCustomizer customizer : httpSecurityCustomizers) {
+            customizer.customize(httpSecurity);
+        }
+
+        httpSecurity
+                .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/api/v1/**").authenticated()
                         .anyRequest().denyAll()
                 )
@@ -99,17 +102,6 @@ public class SecurityConfig {
                 )
 
                 .addFilterBefore(new JwtAuthenticationFilter(jwtTokenProvider), UsernamePasswordAuthenticationFilter.class);
-
-        if (clientRegistrationRepository.getIfAvailable() != null) {
-            httpSecurity.oauth2Login(oauth2 -> oauth2
-                    .authorizationEndpoint(endpoint -> endpoint
-                            .authorizationRequestRepository(authorizationRequestRepository.getObject()))
-                    .userInfoEndpoint(userInfo -> userInfo
-                            .userService(oAuth2UserService.getObject()))
-                    .successHandler(oAuth2SuccessHandler.getObject())
-                    .failureHandler(oAuth2FailureHandler.getObject())
-            );
-        }
 
         return httpSecurity.build();
     }
