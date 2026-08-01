@@ -10,7 +10,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.socket.messaging.StompSubProtocolErrorHandler;
 
 @Component
-@ConditionalOnProperty(name = "app.websocket.enabled", havingValue = "true", matchIfMissing = true)
+@ConditionalOnProperty(name = "app.websocket.enabled", havingValue = "true")
 public class StompErrorHandler extends StompSubProtocolErrorHandler {
 
     @Nullable

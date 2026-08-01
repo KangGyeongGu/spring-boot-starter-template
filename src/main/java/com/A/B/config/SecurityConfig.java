@@ -2,6 +2,7 @@ package com.A.B.config;
 
 import com.A.B.common.config.CorsProperties;
 import com.A.B.common.filter.JwtAuthenticationFilter;
+import com.A.B.common.security.HttpSecurityCustomizer;
 import com.A.B.common.security.JwtTokenProvider;
 import jakarta.servlet.DispatcherType;
 import lombok.RequiredArgsConstructor;
@@ -57,7 +58,8 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain securityFilterChain(
             HttpSecurity httpSecurity,
-            JwtTokenProvider jwtTokenProvider
+            JwtTokenProvider jwtTokenProvider,
+            List<HttpSecurityCustomizer> httpSecurityCustomizers
     ) throws Exception {
         httpSecurity
                 .cors(Customizer.withDefaults())
@@ -68,8 +70,15 @@ public class SecurityConfig {
 
                 .authorizeHttpRequests(auth -> auth
                         .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
-                        .requestMatchers("/ws/**").permitAll()
                         .requestMatchers("/api/v1/auth/**").permitAll()
+                );
+
+        for (HttpSecurityCustomizer customizer : httpSecurityCustomizers) {
+            customizer.customize(httpSecurity);
+        }
+
+        httpSecurity
+                .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/api/v1/**").authenticated()
                         .anyRequest().denyAll()
                 )
