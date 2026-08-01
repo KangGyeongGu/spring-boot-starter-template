@@ -6,7 +6,7 @@ import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.stereotype.Component;
 
 @Component
-@ConditionalOnProperty(name = "app.websocket.enabled", havingValue = "true", matchIfMissing = true)
+@ConditionalOnProperty(name = "app.websocket.enabled", havingValue = "true")
 public class WebSocketSecurityCustomizer implements HttpSecurityCustomizer {
 
     @Override

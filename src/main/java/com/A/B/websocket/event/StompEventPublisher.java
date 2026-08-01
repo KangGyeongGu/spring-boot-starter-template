@@ -10,7 +10,7 @@ import java.util.Map;
 
 @Component
 @RequiredArgsConstructor
-@ConditionalOnProperty(name = "app.websocket.enabled", havingValue = "true", matchIfMissing = true)
+@ConditionalOnProperty(name = "app.websocket.enabled", havingValue = "true")
 public class StompEventPublisher {
 
     private static final String QUEUE_ERRORS = "/queue/errors";

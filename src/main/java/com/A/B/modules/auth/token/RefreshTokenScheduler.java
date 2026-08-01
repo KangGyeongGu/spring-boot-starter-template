@@ -12,7 +12,7 @@ import org.springframework.stereotype.Component;
 @Component
 @EnableScheduling
 @RequiredArgsConstructor
-@ConditionalOnProperty(name = "app.refresh-token.store", havingValue = "rdb", matchIfMissing = true)
+@ConditionalOnProperty(name = "app.refresh-token.store", havingValue = "rdb")
 public class RefreshTokenScheduler {
 
     private final RdbRefreshTokenStore rdbRefreshTokenStore;

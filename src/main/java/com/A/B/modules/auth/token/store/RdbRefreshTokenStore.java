@@ -16,7 +16,7 @@ import java.util.Optional;
 @Slf4j
 @Component
 @RequiredArgsConstructor
-@ConditionalOnProperty(name = "app.refresh-token.store", havingValue = "rdb", matchIfMissing = true)
+@ConditionalOnProperty(name = "app.refresh-token.store", havingValue = "rdb")
 public class RdbRefreshTokenStore implements RefreshTokenStore {
 
     private final RefreshTokenRepository refreshTokenRepository;
