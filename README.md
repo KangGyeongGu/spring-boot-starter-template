@@ -28,11 +28,39 @@
 
 </br>
 
+## Getting Started
+
+| # | 대상 | 변경 | 방법 |
+|---|---|---|---|
+| 1 | 패키지 `com.A.B` | 새 패키지 | IDE 리팩터링 |
+| 2 | 진입점 `BApplication` | 새 이름 | IDE 리팩터링 |
+| 3 | `settings.gradle` 의 `rootProject.name` | 새 프로젝트명 | 수기 |
+| 4 | `build.gradle` 의 `group` | 새 패키지 | 수기 |
+| 5 | `ApiResponseAdvice` 의 `@RestControllerAdvice(basePackages = "com.A.B")` | 새 패키지 | 수기 |
+| 7 | `scripts/local/docker-compose.yml` 의 `container_name` · `POSTGRES_DB` · `POSTGRES_USER` · healthcheck | 새 프로젝트명 | 수기 |
+
+</br>
+
 ## Configuration
 
-전략에 따라 .env 주입 및 프로파일 토글 제어를 원칙으로 한다.
+추후 기능 확장 등에 따라 유지하되 초기 스프린트에서 사용하지 않는 경우 `.env` 설정 토글 방식으로 빈 등록에서 제외한다.
 
-### toggles
-| 키 | 값 | 동작 |
-|---|---|---|
-| `WEBSOCKET_ENABLED` | `true` / `false` | WebSocket. **미설정 시 켜짐**, 끄려면 `false` |
+| 키 | 값 | 동작                                                                                                |
+|---|---|---------------------------------------------------------------------------------------------------|
+| `WEBSOCKET_ENABLED` | `true` / `false` | WebSocket. 명시적으로 `true` 여야 활성                                                                               |
+
+</br>
+
+## Removal
+
+사용하지 않는 기능은 아래 목록 삭제로 제거한다.
+
+### WebSocket
+
+| 대상 | 위치 |
+|---|---|
+| 코드 | `src/main/java/**/websocket/` 전체 |
+| 테스트 | `src/test/java/**/websocket/` 전체 |
+| 의존성 | `build.gradle` 의 `spring-boot-starter-websocket` |
+| 설정 | `application.yml` 의 `app.websocket` · `.env` 의 `WEBSOCKET_ENABLED` |
+
